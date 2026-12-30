@@ -28,8 +28,7 @@ flowchart LR
 
 ```text
 Netflix_ETL/
-├── .env.example              # Environment variable template for SQL Server connection
-├── .gitignore                # Excludes .env, Python caches, IDE files, and DB artifacts
+├── .gitignore                # Excludes .env, secrets, Python caches, IDE files & DB artifacts
 ├── LICENSE                   # MIT License (Copyright © 2026 Piyush)
 ├── README.md                 # Project documentation
 ├── requirements.txt          # Python dependencies
@@ -114,27 +113,24 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 3. Configure environment variables
+### 3. Configure database connection
 
-Copy `.env.example` to `.env` and update the server/database details for your machine:
+No `.env` or credential files are stored in the repository, and `.env*` files are excluded via [`.gitignore`](.gitignore). Set your configuration locally using environment variables (or create your own local `.env` file, which Git will ignore):
 
-```bash
-cp .env.example .env
+```powershell
+# Windows (PowerShell)
+$env:DB_SERVER = "PIYUSH\SQLEXPRESS"
+$env:DB_DATABASE = "master"
+$env:DB_DRIVER = "ODBC Driver 17 for SQL Server"
+$env:DB_TRUSTED_CONNECTION = "yes"
 ```
 
-Default settings in `.env.example`:
+If using SQL Server Authentication instead of Windows Authentication, set `DB_TRUSTED_CONNECTION=no` along with `DB_USERNAME` and `DB_PASSWORD` in your local environment or local `.env` file (never commit them).
 
-```ini
-DB_SERVER=PIYUSH\SQLEXPRESS
-DB_DATABASE=master
-DB_DRIVER=ODBC Driver 17 for SQL Server
-DB_TRUSTED_CONNECTION=yes
-CSV_PATH=netflix_titles.csv
-RAW_TABLE=netflix_raw
-IF_EXISTS=append
-```
-
-> `.env` is ignored by Git (`.gitignore`), so your credentials are never committed.
+Optional ETL settings:
+- `CSV_PATH` (default: `netflix_titles.csv`)
+- `RAW_TABLE` (default: `netflix_raw`)
+- `IF_EXISTS` (default: `append`)
 
 ### 4. Run the ETL pipeline
 
